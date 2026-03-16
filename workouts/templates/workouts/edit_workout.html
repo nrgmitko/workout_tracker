@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto mt-8">
+  <!-- Header -->
+  <div class="mb-8 text-center">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">Edit Workout</h1>
+    <p class="text-gray-600">Update your workout details from {{ workout.date }}</p>
+  </div>
+
+  <!-- Main Form -->
+  <div class="bg-white rounded-2xl shadow-lg p-8 mb-6">
+    <form method="post" class="space-y-8">
+      {% csrf_token %}
+
+      <!-- Workout Form Section -->
+      <div class="space-y-6">
+        <h2 class="text-xl font-semibold text-gray-800 border-b pb-2">Workout Details</h2>
+
+        <!-- Render workout form fields with better styling -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {% for field in workout_form %}
+          <div class="space-y-2">
+            <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
+              {{ field.label }}
+            </label>
+            <div class="mt-1">
+              {{ field }}
+            </div>
+            {% if field.help_text %}
+            <p class="text-xs text-gray-500">{{ field.help_text }}</p>
+            {% endif %}
+            {% if field.errors %}
+            <div class="text-red-600 text-sm">
+              {{ field.errors }}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Exercise Entries Section -->
+      <div class="space-y-6">
+        <div class="flex justify-between items-center border-b pb-2">
+          <h2 class="text-xl font-semibold text-gray-800">Exercise Entries</h2>
+          <span class="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+            {{ formset.total_form_count }} exercise(s)
+          </span>
+        </div>
+
+        {{ formset.management_form }}
+
+        <div id="entry-forms" class="space-y-6">
+          {% for form in formset %}
+          <div class="entry-form bg-gray-50 rounded-xl p-6 border border-gray-200">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {% for field in form %}
+                {% if field.name != 'DELETE' and field.name != 'id' %}
+                <div class="space-y-2">
+                  <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                    {{ field.label }}
+                  </label>
+                  <div class="mt-1">
+                    {{ field }}
+                  </div>
+                  {% if field.help_text %}
+                  <p class="text-xs text-gray-500">{{ field.help_text }}</p>
+                  {% endif %}
+                  {% if field.errors %}
+                  <div class="text-red-600 text-sm">
+                    {{ field.errors }}
+                  </div>
+                  {% endif %}
+                </div>
+                {% endif %}
+              {% endfor %}
+
+              <!-- Delete checkbox for existing forms -->
+              {% if form.instance.pk %}
+              <div class="flex items-end space-x-2">
+                <label for="{{ form.DELETE.id_for_label }}" class="flex items-center text-sm text-red-600 cursor-pointer">
+                  {{ form.DELETE }}
+                  <span class="ml-2">Delete</span>
+                </label>
+                {{ form.id }}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-4 pt-6 border-t border-gray-200">
+        <button type="submit"
+                class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center shadow-md hover:shadow-lg">
+          <i class="fas fa-save mr-2"></i>
+          Save Changes
+        </button>
+
+        <a href="{% url 'workout_detail' workout.id %}"
+           class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center border border-gray-300">
+          <i class="fas fa-times mr-2"></i>
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Additional Navigation -->
+  <div class="text-center">
+    <a href="{% url 'log_workout' %}"
+       class="text-blue-600 hover:text-blue-800 font-medium flex items-center justify-center transition duration-200">
+      <i class="fas fa-arrow-left mr-2"></i>
+      Back to Log Workout
+    </a>
+  </div>
+</div>
+
+<style>
+  /* Style form inputs to match Tailwind */
+  input, select, textarea {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.375rem;
+    background-color: white;
+    transition: all 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    ring: 2px;
+    ring-color: #3b82f6;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  /* Style checkboxes */
+  input[type="checkbox"] {
+    width: auto;
+    margin-right: 0.5rem;
+  }
+
+  /* Style for delete checkboxes */
+  .entry-form:has(input[type="checkbox"]:checked) {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+  }
+</style>
+{% endblock %}

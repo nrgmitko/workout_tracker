@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+  <!-- Header Section -->
+  <div class="mb-10">
+    <h1 class="text-4xl font-bold text-gray-800 mb-2">Progress Tracking</h1>
+    <p class="text-gray-600">Weekly progress by muscle group and sets</p>
+  </div>
+
+  <!-- Time Filter -->
+  <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+      <h2 class="text-xl font-semibold text-gray-800">Filter by Time Period</h2>
+      <div class="flex space-x-4">
+        <button class="time-filter {% if weeks == 4 %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %} px-4 py-2 rounded-lg transition duration-200" data-weeks="4">
+          Last 4 Weeks
+        </button>
+        <button class="time-filter {% if weeks == 8 %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %} px-4 py-2 rounded-lg transition duration-200" data-weeks="8">
+          Last 8 Weeks
+        </button>
+        <button class="time-filter {% if weeks == 12 %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %} px-4 py-2 rounded-lg transition duration-200" data-weeks="12">
+          Last 12 Weeks
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Charts -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+    <!-- Weekly Sets by Muscle Group -->
+    <div class="bg-white rounded-xl shadow-md p-6">
+      <h3 class="text-xl font-semibold text-gray-800 mb-6">Weekly Sets by Muscle Group</h3>
+      <div class="space-y-6">
+        {% for muscle_group, data in weekly_progress.items %}
+        <div class="progress-item">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-medium text-gray-700 capitalize">{{ muscle_group }}</span>
+            <span class="text-sm text-gray-500">{{ data.total_sets }} total sets</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-3">
+            <div class="bg-blue-600 h-3 rounded-full transition-all duration-500"
+                 style="width: {{ data.percentage }}%"></div>
+          </div>
+          <div class="flex justify-between text-xs text-gray-500 mt-1">
+            <span>Week 1: {{ data.weeks.0 }} sets</span>
+            <span>Current: {{ data.weeks|last }} sets</span>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-8 text-gray-500">
+          <i class="fas fa-chart-bar text-4xl mb-3"></i>
+          <p>No workout data available for the selected period.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Muscle Group Distribution -->
+    <div class="bg-white rounded-xl shadow-md p-6">
+      <h3 class="text-xl font-semibold text-gray-800 mb-6">Muscle Group Distribution</h3>
+      <div class="relative h-64 flex items-center justify-center">
+        {% if weekly_progress %}
+        <canvas id="muscleGroupChart"></canvas>
+        {% else %}
+        <div class="text-center text-gray-400">
+          <i class="fas fa-pie-chart text-6xl mb-3"></i>
+          <p>No data to display</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Weekly Data -->
+  <div class="bg-white rounded-xl shadow-md p-6">
+    <h3 class="text-xl font-semibold text-gray-800 mb-6">Weekly Breakdown</h3>
+    <div class="overflow-x-auto">
+      {% if weekly_progress %}
+      <table class="w-full">
+        <thead>
+          <tr class="border-b-2 border-gray-200">
+            <th class="pb-3 text-left text-gray-600">Muscle Group</th>
+            {% for week in week_labels %}
+            <th class="pb-3 text-center text-gray-600">{{ week }}</th>
+            {% endfor %}
+            <th class="pb-3 text-center text-gray-600">Total</th>
+            <th class="pb-3 text-center text-gray-600">Trend</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for muscle_group, data in weekly_progress.items %}
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="py-3 text-gray-700 capitalize">{{ muscle_group }}</td>
+            {% for week_sets in data.weeks %}
+            <td class="py-3 text-center text-gray-600">{{ week_sets }}</td>
+            {% endfor %}
+            <td class="py-3 text-center font-semibold text-gray-800">{{ data.total_sets }}</td>
+            <td class="py-3 text-center">
+              {% if data.trend == 'up' %}
+              <i class="fas fa-arrow-up text-green-500"></i>
+              {% elif data.trend == 'down' %}
+              <i class="fas fa-arrow-down text-red-500"></i>
+              {% else %}
+              <i class="fas fa-minus text-gray-400"></i>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="text-center py-8 text-gray-500">
+        <i class="fas fa-table text-4xl mb-3"></i>
+        <p>No workout data available for the selected period.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Progress Insights -->
+  {% if weekly_progress %}
+  <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+      <div class="text-3xl font-bold mb-2">{{ most_improved.muscle_group }}</div>
+      <div class="text-green-100">Most Improved</div>
+      <div class="text-2xl font-semibold mt-2">+{{ most_improved.increase }}%</div>
+    </div>
+
+    <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+      <div class="text-3xl font-bold mb-2">{{ most_trained.muscle_group }}</div>
+      <div class="text-blue-100">Most Trained</div>
+      <div class="text-2xl font-semibold mt-2">{{ most_trained.sets }} sets</div>
+    </div>
+
+    <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+      <div class="text-3xl font-bold mb-2">{{ consistency.muscle_group }}</div>
+      <div class="text-purple-100">Most Consistent</div>
+      <div class="text-2xl font-semibold mt-2">{{ consistency.score }}%</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Empty State for No Data -->
+  {% if not weekly_progress %}
+  <div class="bg-white rounded-2xl shadow-sm p-12 text-center max-w-2xl mx-auto mt-12">
+    <div class="text-gray-300 text-8xl mb-6">
+      <i class="fas fa-chart-line"></i>
+    </div>
+    <h3 class="text-2xl font-semibold text-gray-700 mb-4">No Progress Data Yet</h3>
+    <p class="text-gray-500 text-lg mb-8 max-w-md mx-auto">
+      Start logging workouts to see your progress tracking and analytics here.
+    </p>
+    <a href="{% url 'log_workout' %}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition duration-200 text-lg">
+      <i class="fas fa-plus-circle mr-2"></i>Log Your First Workout
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Muscle Group Distribution Chart
+  {% if weekly_progress %}
+  const ctx = document.getElementById('muscleGroupChart').getContext('2d');
+  const muscleGroupChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: [{% for muscle_group in weekly_progress.keys %}'{{ muscle_group|title }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+      datasets: [{
+        data: [{% for data in weekly_progress.values %}{{ data.total_sets }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+        backgroundColor: [
+          '#3B82F6', '#10B981', '#8B5CF6', '#F59E0B', '#EF4444', '#06B6D4', '#84CC16',
+          '#F97316', '#EC4899', '#6B7280', '#14B8A6', '#EAB308', '#A855F7'
+        ],
+        borderWidth: 2,
+        borderColor: '#FFFFFF'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            padding: 20,
+            usePointStyle: true,
+            font: {
+              size: 11
+            }
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const label = context.label || '';
+              const value = context.raw || 0;
+              const total = context.dataset.data.reduce((a, b) => a + b, 0);
+              const percentage = Math.round((value / total) * 100);
+              return `${label}: ${value} sets (${percentage}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+  {% endif %}
+
+  // Time Filter Functionality
+  document.querySelectorAll('.time-filter').forEach(button => {
+    button.addEventListener('click', function() {
+      const weeks = this.getAttribute('data-weeks');
+
+      // Update active button
+      document.querySelectorAll('.time-filter').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+      });
+      this.classList.remove('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+      this.classList.add('bg-blue-600', 'text-white');
+
+      // Reload the page with the new filter
+      window.location.href = `{% url 'progress_tracking' %}?weeks=${weeks}`;
+    });
+  });
+
+  // Animate progress bars on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const progressBar = entry.target.querySelector('.bg-blue-600');
+        if (progressBar) {
+          const width = progressBar.style.width;
+          progressBar.style.width = '0%';
+          setTimeout(() => {
+            progressBar.style.width = width;
+          }, 100);
+        }
+      }
+    });
+  });
+
+  document.querySelectorAll('.progress-item').forEach(item => {
+    observer.observe(item);
+  });
+</script>
+
+<style>
+  .progress-item {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.6s ease forwards;
+  }
+
+  .progress-item:nth-child(1) { animation-delay: 0.1s; }
+  .progress-item:nth-child(2) { animation-delay: 0.2s; }
+  .progress-item:nth-child(3) { animation-delay: 0.3s; }
+  .progress-item:nth-child(4) { animation-delay: 0.4s; }
+  .progress-item:nth-child(5) { animation-delay: 0.5s; }
+  .progress-item:nth-child(6) { animation-delay: 0.6s; }
+  .progress-item:nth-child(7) { animation-delay: 0.7s; }
+
+  @keyframes fadeInUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  table th, table td {
+    padding: 12px 16px;
+  }
+
+  table tbody tr {
+    transition: background-color 0.2s ease;
+  }
+
+  /* Ensure chart container has proper dimensions */
+  .chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+  }
+</style>
+{% endblock %}

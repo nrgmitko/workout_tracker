@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-2xl mx-auto mt-16">
+  <!-- Success Card -->
+  <div class="bg-white rounded-2xl shadow-xl p-12 text-center">
+    <!-- Success Icon -->
+    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+      <i class="fas fa-check text-green-500 text-3xl"></i>
+    </div>
+
+    <!-- Success Message -->
+    <h1 class="text-3xl font-bold text-gray-800 mb-4">Workout Saved Successfully!</h1>
+    <p class="text-gray-600 text-lg mb-8 max-w-md mx-auto">
+      Your workout has been logged and added to your training history. Keep up the great work!
+    </p>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="{% url 'workout_list' %}"
+         class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition duration-200 flex items-center justify-center shadow-md hover:shadow-lg">
+        <i class="fas fa-list mr-2"></i>
+        View All Workouts
+      </a>
+
+      <a href="{% url 'log_workout' %}"
+         class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-8 rounded-lg transition duration-200 flex items-center justify-center shadow-md hover:shadow-lg">
+        <i class="fas fa-plus-circle mr-2"></i>
+        Log Another Workout
+      </a>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="mt-10 pt-8 border-t border-gray-200">
+      <p class="text-sm text-gray-500 mb-4">Keep pushing forward! 💪</p>
+      <div class="flex justify-center space-x-6 text-sm text-gray-600">
+        <div class="flex items-center">
+          <i class="fas fa-dumbbell text-blue-500 mr-2"></i>
+          <span>Stay Consistent</span>
+        </div>
+        <div class="flex items-center">
+          <i class="fas fa-chart-line text-green-500 mr-2"></i>
+          <span>Track Progress</span>
+        </div>
+        <div class="flex items-center">
+          <i class="fas fa-trophy text-yellow-500 mr-2"></i>
+          <span>Achieve Goals</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Motivational Quote -->
+  <div class="mt-8 text-center">
+    <p class="text-gray-500 italic">
+      "The only bad workout is the one that didn't happen."
+    </p>
+  </div>
+</div>
+
+
+<style>
+  /* Add a subtle animation */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .bg-white {
+    animation: fadeInUp 0.6s ease-out;
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto mt-8">
+  <!-- Header Section -->
+  <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-xl p-8 text-white mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+      <div>
+        <h1 class="text-3xl font-bold mb-2">Workout Details</h1>
+        <div class="flex items-center space-x-4 text-blue-100">
+          <div class="flex items-center">
+            <i class="fas fa-calendar-alt mr-2"></i>
+            <span>{{ workout.date }}</span>
+          </div>
+          <div class="flex items-center">
+            <i class="fas fa-dumbbell mr-2"></i>
+            <span>{{ workout.training_type }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 md:mt-0">
+        <span class="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium">
+          {{ workout.entries.all|length }} exercises
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes Section -->
+  {% if workout.notes %}
+  <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mb-8">
+    <div class="flex items-start space-x-3">
+      <i class="fas fa-sticky-note text-yellow-500 text-xl mt-1"></i>
+      <div>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Workout Notes</h3>
+        <p class="text-gray-700 leading-relaxed">{{ workout.notes }}</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Exercises Section -->
+  <div class="bg-white rounded-2xl shadow-lg p-8 mb-8">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+        <i class="fas fa-list-check mr-3 text-blue-500"></i>
+        Exercises
+      </h2>
+      <span class="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-sm font-medium">
+        {{ workout.entries.all|length }} total
+      </span>
+    </div>
+
+    {% if workout.entries.all %}
+    <div class="space-y-4">
+      {% for entry in workout.entries.all %}
+      <div class="bg-gray-50 rounded-xl p-6 border border-gray-200 hover:border-blue-300 transition duration-200">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+          <div class="flex-1">
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">{{ entry.exercise.name }}</h3>
+            <div class="flex flex-wrap gap-4 text-gray-600">
+              <div class="flex items-center">
+                <i class="fas fa-layer-group mr-2 text-blue-500"></i>
+                <span class="font-medium">{{ entry.sets }} sets</span>
+              </div>
+              <div class="flex items-center">
+                <i class="fas fa-repeat mr-2 text-green-500"></i>
+                <span class="font-medium">{{ entry.reps }} reps</span>
+              </div>
+              {% if entry.weight %}
+              <div class="flex items-center">
+                <i class="fas fa-weight-hanging mr-2 text-purple-500"></i>
+                <span class="font-medium">{{ entry.weight }} kg</span>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="mt-4 md:mt-0">
+            <div class="bg-white rounded-lg px-4 py-2 shadow-sm">
+              <div class="text-2xl font-bold text-gray-800 text-center">
+                {{ entry.sets }}<span class="text-gray-400 text-lg">×</span>{{ entry.reps }}
+              </div>
+              {% if entry.weight %}
+              <div class="text-sm text-gray-500 text-center mt-1">
+                @ {{ entry.weight }}kg
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12">
+      <div class="text-gray-400 text-6xl mb-4">
+        <i class="fas fa-dumbbell"></i>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-700 mb-2">No Exercises Logged</h3>
+      <p class="text-gray-500">This workout doesn't have any exercises recorded yet.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Stats Summary -->
+  {% if workout.entries.all %}
+  <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl shadow-xl p-8 text-white mb-8">
+    <h3 class="text-xl font-bold mb-6 text-center">Workout Summary</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="text-center">
+        <div class="text-3xl font-bold text-blue-300 mb-2">{{ workout.entries.all|length }}</div>
+        <div class="text-gray-300">Exercises</div>
+      </div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-green-300 mb-2" id="total-sets">
+          <!-- This will be calculated by JavaScript -->
+        </div>
+        <div class="text-gray-300">Total Sets</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Action Buttons -->
+  <div class="flex flex-col sm:flex-row gap-4 justify-center">
+    <a href="{% url 'workout_list' %}"
+       class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center border border-gray-300">
+      <i class="fas fa-arrow-left mr-2"></i>
+      Back to All Workouts
+    </a>
+
+    <a href="{% url 'edit_workout' workout.id %}"
+       class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center shadow-md hover:shadow-lg">
+      <i class="fas fa-edit mr-2"></i>
+      Edit Workout
+    </a>
+
+    <a href="{% url 'delete_workout' workout.id %}"
+       class="bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center shadow-md hover:shadow-lg">
+      <i class="fas fa-trash mr-2"></i>
+      Delete Workout
+    </a>
+  </div>
+</div>
+
+<script>
+  // Calculate total sets using JavaScript (more reliable than Django templates)
+  document.addEventListener('DOMContentLoaded', function() {
+    const setsElements = document.querySelectorAll('.bg-gray-50 .flex-wrap .flex.items-center:first-child .font-medium');
+    let totalSets = 0;
+
+    setsElements.forEach(element => {
+      const setsText = element.textContent;
+      const sets = parseInt(setsText.replace(' sets', ''));
+      if (!isNaN(sets)) {
+        totalSets += sets;
+      }
+    });
+
+    document.getElementById('total-sets').textContent = totalSets;
+  });
+</script>
+{% endblock %}
